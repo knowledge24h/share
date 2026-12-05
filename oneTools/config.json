@@ -1,0 +1,9 @@
+{
+  "adb_path": "adb",
+  "qnx_host": "192.168.1.5",
+  "qnx_password": "root",
+  "qnx_log_cp_cmd": "cp /mnt/usr/local/excelfore/ota /var",
+  "source_path": "/mnt/qnxshare/var/ota_master.log",
+  "dest_dir": "./log",
+  "cmd_timeout_sec": 20
+}
