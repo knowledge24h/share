@@ -1,0 +1,58 @@
+menu "ESP32-S3 MCP LED"
+
+choice MCP_TRANSPORT
+    prompt "Command transport (串口默认，可切换网络)"
+    default MCP_TRANSPORT_SERIAL
+    help
+        Select how WorkBuddy's local MCP server talks to this board.
+        Both transports share the exact same line protocol.
+
+        选择固件接收命令的通道。两种模式共用同一套行协议。
+config MCP_TRANSPORT_SERIAL
+    bool "UART0 serial over USB (default)"
+    help
+        Use UART0 (GPIO43/44, usually USB-UART bridge on DevKitC-1) through
+        the ESP-IDF console VFS stdin/stdout. Baud rate follows
+        "Serial flasher config -> ESP-IDF console UART baud rate" (115200 by
+        default). Logging is silenced so it cannot corrupt protocol lines.
+
+        使用 UART0（DevKitC-1 上的 USB 转串口），走 ESP-IDF console 的
+        stdin/stdout；波特率由 Serial flasher config 中的 console UART
+        波特率决定（默认 115200）。启动后关闭日志输出，避免扰乱命令行协议。
+config MCP_TRANSPORT_WIFI
+    bool "WiFi STA + TCP server"
+    help
+        Join WiFi as STA and listen for one TCP client at a time.
+        Console logs stay on UART0 so you can read the assigned IP.
+
+        以 STA 模式连接 WiFi，监听 TCP 客户端；UART0 保留日志以便查看 IP。
+endchoice
+
+config MCP_LED_GPIO
+    int "WS2812 RGB LED data GPIO"
+    default 48
+    range 0 48
+    help
+        ESP32-S3-DevKitC-1 v1.0 onboard addressable WS2812 RGB LED is on
+        GPIO48; v1.1 moved it to GPIO38. Check your board revision/silkscreen.
+
+        ESP32-S3-DevKitC-1 v1.0 板载可寻址 WS2812 RGB LED 接 GPIO48，
+        v1.1 改为 GPIO38；请按板子硬件版本选择。
+
+config MCP_WIFI_SSID
+    string "WiFi SSID"
+    default "YOUR_WIFI_SSID"
+    depends on MCP_TRANSPORT_WIFI
+
+config MCP_WIFI_PASSWORD
+    string "WiFi password"
+    default "YOUR_WIFI_PASSWORD"
+    depends on MCP_TRANSPORT_WIFI
+
+config MCP_TCP_PORT
+    int "TCP listen port"
+    default 3333
+    range 1 65535
+    depends on MCP_TRANSPORT_WIFI
+
+endmenu
